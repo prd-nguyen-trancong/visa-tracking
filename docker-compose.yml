@@ -1,0 +1,26 @@
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: visa-tracker-api
+    ports:
+      - "18100:18100"
+    volumes:
+      - visa_data:/app/data
+    environment:
+      - VISA_TRACKER_DEBUG=false
+      - VISA_TRACKER_DATABASE_PATH=/app/data/visa_tracker.db
+      - VISA_TRACKER_SCRAPER_ENABLED=true
+      - VISA_TRACKER_SCRAPER_INTERVAL_HOURS=6
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; r = httpx.get('http://localhost:18100/health'); r.raise_for_status()"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  visa_data:
+    driver: local
